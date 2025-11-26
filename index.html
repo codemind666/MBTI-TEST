@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Tes MBTI Interaktif</title>
+<link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; margin:0; padding:0; }
+  body {
+    font-family: 'Roboto', sans-serif;
+    background: linear-gradient(to right, #00c6ff, #0072ff);
+    color: #fff;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    min-height: 100vh;
+    padding: 20px;
+  }
+  h1 { text-align: center; font-weight: 700; margin-bottom: 10px; }
+  p { text-align: center; font-size: 18px; margin-bottom: 20px; }
+  button {
+    font-weight: 700;
+    border: none;
+    border-radius: 12px;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  button:hover { transform: scale(1.05); }
+  .start-btn {
+    background-color: #ff9f00;
+    color: #fff;
+    font-size: 18px;
+    padding: 15px 30px;
+    margin-top: 20px;
+  }
+  #quiz, #result {
+    background: rgba(255,255,255,0.1);
+    border-radius: 15px;
+    padding: 25px;
+    width: 100%;
+    max-width: 450px;
+    margin-top: 20px;
+    text-align: center;
+    transition: opacity 0.4s;
+  }
+  #quiz.fade { opacity: 0; }
+  .answer-btn {
+    background-color: #00ff9f;
+    color: #000;
+    min-width: 140px;
+    padding: 15px;
+    margin: 8px;
+    font-size: 16px;
+  }
+  .result-btn {
+    background-color: #ff9f00;
+    color: #fff;
+    padding: 12px 18px;
+    margin: 6px;
+    font-size: 16px;
+  }
+  #progress {
+    width: 100%;
+    background: rgba(255,255,255,0.3);
+    border-radius: 10px;
+    height: 16px;
+    margin-top: 15px;
+  }
+  #progress-bar {
+    width: 0%;
+    height: 100%;
+    background: #ff9f00;
+    border-radius: 10px;
+    transition: width 0.3s;
+  }
+</style>
+</head>
+<body>
+
+<h1>Tes MBTI Interaktif</h1>
+<p>Jawablah pertanyaan berikut untuk mengetahui tipe MBTI-mu.</p>
+<button class="start-btn" onclick="startTest()">Mulai Tes</button>
+
+<div id="quiz" style="display:none;">
+  <p id="question" style="font-weight:700; font-size:18px; margin-bottom: 20px;"></p>
+  <div>
+    <button class="answer-btn" id="btnA" onclick="answer('A')">A</button>
+    <button class="answer-btn" id="btnB" onclick="answer('B')">B</button>
+  </div>
+  <div id="progress"><div id="progress-bar"></div></div>
+</div>
+
+<div id="result" style="display:none; opacity:0;">
+  <h2>Hasil MBTI Kamu:</h2>
+  <p id="mbti" style="font-size:24px; font-weight:bold;"></p>
+  <p id="description" style="font-size:18px; margin-bottom:15px;"></p>
+  <div>
+    <button class="result-btn" onclick="copyResult()">Copy Hasil</button>
+    <button class="result-btn" onclick="shareTwitter()">Twitter</button>
+    <button class="result-btn" onclick="shareFacebook()">Facebook</button>
+    <button class="result-btn" onclick="shareWhatsApp()">WhatsApp</button>
+    <button class="result-btn" onclick="shareInstagram()">Instagram</button>
+    <button class="result-btn" onclick="restartTest()">Ulangi Tes</button>
+  </div>
+</div>
+
+<script>
+const questions = [
+  { q:"Apakah kamu lebih suka berada di keramaian? (E) atau sendiri? (I)", a:"E", b:"I" },
+  { q:"Kamu cenderung fokus pada fakta & detail? (S) atau ide & kemungkinan? (N)", a:"S", b:"N" },
+  { q:"Keputusanmu lebih berdasarkan logika? (T) atau perasaan? (F)", a:"T", b:"F" },
+  { q:"Kamu suka terencana & teratur? (J) atau fleksibel & spontan? (P)", a:"J", b:"P" },
+  { q:"Suka ngobrol & bertemu banyak orang? (E) atau nyaman sendiri? (I)", a:"E", b:"I" },
+  { q:"Lebih percaya pengalaman nyata (S) atau intuisi/ide (N)?", a:"S", b:"N" },
+  { q:"Mudah menilai situasi dengan logika? (T) atau hati/emosi? (F)", a:"T", b:"F" },
+  { q:"Lebih suka jadwal jelas? (J) atau improvisasi? (P)", a:"J", b:"P" },
+  { q:"Apakah kamu cepat beradaptasi di lingkungan baru? (E) atau butuh waktu sendiri? (I)", a:"E", b:"I" },
+  { q:"Kamu lebih mengutamakan fakta atau teori? (S/N)", a:"S", b:"N" },
+  { q:"Keputusan penting biasanya dengan pertimbangan logis? (T) atau hati? (F)", a:"T", b:"F" },
+  { q:"Kamu suka menyelesaikan tugas lebih awal? (J) atau menunggu momen? (P)", a:"J", b:"P" },
+  { q:"Dalam kelompok, kamu biasanya aktif bicara? (E) atau lebih diam? (I)", a:"E", b:"I" },
+  { q:"Apakah kamu fokus pada detail atau gambaran besar? (S/N)", a:"S", b:"N" },
+  { q:"Ketika menghadapi masalah, kamu mengandalkan logika? (T) atau perasaan? (F)", a:"T", b:"F" },
+  { q:"Apakah kamu suka segala sesuatu terjadwal? (J) atau lebih spontan? (P)", a:"J", b:"P" },
+  { q:"Kamu merasa nyaman di tengah keramaian? (E) atau sendiri? (I)", a:"E", b:"I" },
+  { q:"Lebih suka informasi yang konkret (S) atau ide abstrak (N)?", a:"S", b:"N" },
+  { q:"Keputusanmu biasanya rasional (T) atau emosional (F)?", a:"T", b:"F" },
+  { q:"Kamu lebih suka hidup teratur (J) atau fleksibel (P)?", a:"J", b:"P" }
+];
+
+const descriptions = {
+  "ESTJ":"Praktis, teratur, pemimpin alami.",
+  "ISTJ":"Teliti, bertanggung jawab, konservatif.",
+  "ESFJ":"Peduli, sosial, suportif.",
+  "ISFJ":"Setia, perhatian, pekerja keras.",
+  "ENTJ":"Visioner, tegas, pemimpin strategis.",
+  "INTJ":"Mandiri, analitis, perencana jangka panjang.",
+  "ENTP":"Cerdas, kreatif, penuh ide baru.",
+  "INTP":"Analitis, konseptual, kritis.",
+  "ENFP":"Antusias, kreatif, sosial.",
+  "INFP":"Idealistis, sensitif, imajinatif.",
+  "ESFP":"Ramah, spontan, praktis.",
+  "ISFP":"Tenang, sensitif, fleksibel.",
+  "ENFJ":"Karismatik, peduli, komunikatif.",
+  "INFJ":"Visioner, intuitif, penuh empati.",
+  "ESTP":"Berani, praktis, dinamis.",
+  "ISTP":"Analitis, mandiri, pragmatis."
+};
+
+const colors = {
+  "ESTJ":"#FF5733","ISTJ":"#C70039","ESFJ":"#FFC300","ISFJ":"#DAF7A6",
+  "ENTJ":"#900C3F","INTJ":"#581845","ENTP":"#FF33FF","INTP":"#33FFFF",
+  "ENFP":"#FF6F61","INFP":"#6A5ACD","ESFP":"#FFD700","ISFP":"#00FA9A",
+  "ENFJ":"#FF1493","INFJ":"#8A2BE2","ESTP":"#00CED1","ISTP":"#ADFF2F"
+};
+
+let index = 0;
+let scores = {E:0, I:0, S:0, N:0, T:0, F:0, J:0, P:0};
+
+function startTest() {
+  document.querySelector(".start-btn").style.display = "none";
+  document.getElementById("quiz").style.display = "block";
+  showQuestion();
+}
+
+function showQuestion() {
+  const quiz = document.getElementById("quiz");
+  quiz.classList.add("fade");
+  setTimeout(() => {
+    document.getElementById("question").textContent = questions[index].q;
+    document.getElementById("btnA").textContent = "A: " + questions[index].a;
+    document.getElementById("btnB").textContent = "B: " + questions[index].b;
+    document.getElementById("progress-bar").style.width = ((index)/questions.length*100) + "%";
+    quiz.classList.remove("fade");
+  }, 300);
+}
+
+function answer(choice) {
+  let q = questions[index];
+  if(choice=="A") { scores[q.a]++; } else { scores[q.b]++; }
+  index++;
+  if(index < questions.length) { showQuestion(); }
+  else { showResult(); }
+}
+
+function showResult() {
+  document.getElementById("quiz").style.display = "none";
+  let mbti = "";
+  mbti += (scores.E >= scores.I) ? "E" : "I";
+  mbti += (scores.S >= scores.N) ? "S" : "N";
+  mbti += (scores.T >= scores.F) ? "T" : "F";
+  mbti += (scores.J >= scores.P) ? "J" : "P";
+  document.getElementById("mbti").textContent = mbti;
+  document.getElementById("description").textContent = descriptions[mbti] || "Tipe MBTI unik!";
+  const resultDiv = document.getElementById("result");
+  resultDiv.style.backgroundColor = colors[mbti] || "rgba(0,0,0,0.3)";
+  resultDiv.style.display = "block";
+  setTimeout(()=>{ resultDiv.style.opacity = 1; }, 100);
+}
+
+function restartTest() {
+  index = 0;
+  scores = {E:0, I:0, S:0, N:0, T:0, F:0, J:0, P:0};
+  const resultDiv = document.getElementById("result");
+  resultDiv.style.opacity = 0;
+  setTimeout(()=>{ resultDiv.style.display = "none"; document.getElementById("quiz").style.display = "block"; showQuestion(); }, 300);
+  document.getElementById("progress-bar").style.width = "0%";
+}
+
+function copyResult() {
+  const mbtiText = document.getElementById("mbti").textContent;
+  const descText = document.getElementById("description").textContent;
+  navigator.clipboard.writeText(`Hasil MBTI saya: ${mbtiText} - ${descText}`).then(()=>{ alert("Hasil berhasil disalin!"); });
+}
+
+function shareTwitter() {
+  const mbtiText = document.getElementById("mbti").textContent;
+  const descText = document.getElementById("description").textContent;
+  const url = encodeURIComponent(window.location.href);
+  const text = encodeURIComponent(`Hasil MBTI saya: ${mbtiText} - ${descText} Lihat tes ini di: ${url}`);
+  window.open(`https://twitter.com/intent/tweet?text=${text}`, "_blank");
+}
+
+function shareFacebook() {
+  const url = encodeURIComponent(window.location.href);
+  const fbUrl = `https://www.facebook.com/sharer/sharer.php?u=${url}`;
+  window.open(fbUrl, "_blank");
+}
+
+function shareWhatsApp() {
+  const mbtiText = document.getElementById("mbti").textContent;
+  const descText = document.getElementById("description").textContent;
+  const text = encodeURIComponent(`Hasil MBTI saya: ${mbtiText} - ${descText} Lihat tes ini di: ${window.location.href}`);
+  window.open(`https://wa.me/?text=${text}`, "_blank");
+}
+
+function shareInstagram() {
+  const mbtiText = document.getElementById("mbti").textContent;
+  const descText = document.getElementById("description").textContent;
+  navigator.clipboard.writeText(`Hasil MBTI saya: ${mbtiText} - ${descText}`).then(() => {
+    alert("Hasil berhasil disalin! Sekarang kamu bisa paste di Instagram Story atau Post.");
+    window.open("https://www.instagram.com/", "_blank");
+  });
+}
+</script>
+
+</body>
+</html>
